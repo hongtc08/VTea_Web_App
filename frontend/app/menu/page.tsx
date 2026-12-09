@@ -239,7 +239,11 @@ export default function MenuPage() {
   // Xóa danh mục qua API (ngừng bán)
   const handleDeleteCategory = async (id: number) => {
     try {
+      const targetCategory = categories.find((c) => c.id === id);
       await categoryService.deleteCategory(id);
+      if (targetCategory && targetCategory.name === activeCategory) {
+        setActiveCategory("Tất cả");
+      }
       toast.success("Đã ngừng bán danh mục!");
       await loadMenuData(true);
     } catch (err: unknown) {

@@ -8,6 +8,7 @@ import EmployeeTable from '@/components/accounts/EmployeeTable';
 import EmployeeModal from '@/components/accounts/EmployeeModal';
 import ChangePasswordModal from '@/components/accounts/ChangePasswordModal';
 import { userService } from '@/services/userService';
+import { matchesSearchTerm } from '@/lib/utils';
 import { toast } from 'sonner';
 
 export default function AccountsPage() {
@@ -59,13 +60,12 @@ export default function AccountsPage() {
         // Lọc theo tab
         if (activeTab !== 'Tất cả' && emp.role !== activeTab) return false;
 
-        // Lọc theo tìm kiếm
+        // Lọc theo tìm kiếm (hỗ trợ cả có dấu và không dấu tiếng Việt)
         if (searchQuery) {
-            const q = searchQuery.toLowerCase().trim();
             return (
-                emp.fullName.toLowerCase().includes(q) ||
-                emp.username.toLowerCase().includes(q) ||
-                (emp.phone && emp.phone.includes(q))
+                matchesSearchTerm(emp.fullName, searchQuery) ||
+                matchesSearchTerm(emp.username, searchQuery) ||
+                (emp.phone ? matchesSearchTerm(emp.phone, searchQuery) : false)
             );
         }
         return true;
