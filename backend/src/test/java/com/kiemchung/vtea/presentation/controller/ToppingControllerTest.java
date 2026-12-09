@@ -103,12 +103,25 @@ class ToppingControllerTest {
     @Test
     void testUpdateTopping_NotFound() {
         UpdateToppingRequest req = new UpdateToppingRequest();
-        when(toppingService.updateTopping(eq(99), any(UpdateToppingRequest.class))).thenThrow(new RuntimeException("Not found"));
+        when(toppingService.updateTopping(eq(99), any(UpdateToppingRequest.class)))
+                .thenThrow(new RuntimeException("Không tìm thấy topping với ID: 99"));
 
         ResponseEntity<?> response = toppingController.updateTopping(99, req);
 
         assertEquals(404, response.getStatusCode().value());
-        assertEquals("Not found", response.getBody());
+        assertEquals("Không tìm thấy topping với ID: 99", response.getBody());
+    }
+
+    @Test
+    void testUpdateTopping_BadRequest() {
+        UpdateToppingRequest req = new UpdateToppingRequest();
+        when(toppingService.updateTopping(eq(1), any(UpdateToppingRequest.class)))
+                .thenThrow(new RuntimeException("Tên topping đã tồn tại!"));
+
+        ResponseEntity<?> response = toppingController.updateTopping(1, req);
+
+        assertEquals(400, response.getStatusCode().value());
+        assertEquals("Tên topping đã tồn tại!", response.getBody());
     }
 
     @Test
