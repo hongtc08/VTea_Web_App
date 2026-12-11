@@ -61,7 +61,7 @@ public class ToppingServiceImpl implements ToppingService {
         validateImageUrl(request.getImageUrl());
 
         String trimmedName = request.getName().trim();
-        if (toppingRepository.existsByName(trimmedName)) {
+        if (toppingRepository.existsByNameIgnoreCaseAndIsAvailableTrue(trimmedName)) {
             throw new RuntimeException("Tên topping đã tồn tại!");
         }
 
@@ -85,7 +85,7 @@ public class ToppingServiceImpl implements ToppingService {
 
         if (request.getName() != null && !request.getName().trim().isEmpty()) {
             String newName = request.getName().trim();
-            if (!newName.equalsIgnoreCase(topping.getName()) && toppingRepository.existsByName(newName)) {
+            if (!newName.equalsIgnoreCase(topping.getName()) && toppingRepository.existsByNameIgnoreCaseAndIsAvailableTrue(newName)) {
                 throw new RuntimeException("Tên topping đã tồn tại!");
             }
             topping.setName(newName);

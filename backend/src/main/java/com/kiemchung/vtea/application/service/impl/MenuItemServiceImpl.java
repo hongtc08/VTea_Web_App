@@ -37,6 +37,7 @@ public class MenuItemServiceImpl implements MenuItemService {
     @Override
     public List<MenuItemResponse> getAllMenuItems() {
         return productRepository.findByIsAvailableTrue().stream()
+                .filter(p -> p.getCategory() == null || !Boolean.FALSE.equals(p.getCategory().getIsAvailable()))
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
@@ -66,7 +67,7 @@ public class MenuItemServiceImpl implements MenuItemService {
         validateImageUrl(request.getImageUrl());
 
         String trimmedName = request.getName().trim();
-        if (productRepository.existsByName(trimmedName)) {
+        if (productRepository.existsByNameIgnoreCaseAndIsAvailableTrue(trimmedName)) {
             throw new RuntimeException("Tên món nước đã tồn tại!");
         }
 
@@ -91,7 +92,7 @@ public class MenuItemServiceImpl implements MenuItemService {
 
         if (request.getName() != null && !request.getName().trim().isEmpty()) {
             String newName = request.getName().trim();
-            if (!newName.equalsIgnoreCase(product.getName()) && productRepository.existsByName(newName)) {
+            if (!newName.equalsIgnoreCase(product.getName()) && productRepository.existsByNameIgnoreCaseAndIsAvailableTrue(newName)) {
                 throw new RuntimeException("Tên món nước đã tồn tại!");
             }
             product.setName(newName);

@@ -89,7 +89,7 @@ class ToppingServiceImplTest {
 
     @Test
     void createTopping_Success_WithExplicitAvailable() {
-        when(toppingRepository.existsByName("Trân châu đen")).thenReturn(false);
+        when(toppingRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trân châu đen")).thenReturn(false);
         when(toppingRepository.save(any(Topping.class))).thenReturn(sampleTopping);
 
         ToppingResponse res = toppingService.createTopping(createRequest);
@@ -97,14 +97,14 @@ class ToppingServiceImplTest {
         assertNotNull(res);
         assertEquals("Trân châu đen", res.getName());
         assertTrue(res.getIsAvailable());
-        verify(toppingRepository, times(1)).existsByName("Trân châu đen");
+        verify(toppingRepository, times(1)).existsByNameIgnoreCaseAndIsAvailableTrue("Trân châu đen");
         verify(toppingRepository, times(1)).save(any(Topping.class));
     }
 
     @Test
     void createTopping_Success_WithDefaultAvailable() {
         createRequest.setIsAvailable(null);
-        when(toppingRepository.existsByName("Trân châu đen")).thenReturn(false);
+        when(toppingRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trân châu đen")).thenReturn(false);
         when(toppingRepository.save(any(Topping.class))).thenAnswer(i -> i.getArguments()[0]);
 
         ToppingResponse res = toppingService.createTopping(createRequest);
@@ -134,11 +134,23 @@ class ToppingServiceImplTest {
 
     @Test
     void createTopping_ThrowsException_WhenNameExists() {
-        when(toppingRepository.existsByName("Trân châu đen")).thenReturn(true);
+        when(toppingRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trân châu đen")).thenReturn(true);
 
         RuntimeException ex = assertThrows(RuntimeException.class, () -> toppingService.createTopping(createRequest));
         assertEquals("Tên topping đã tồn tại!", ex.getMessage());
         verify(toppingRepository, never()).save(any(Topping.class));
+    }
+
+    @Test
+    void createTopping_Success_WhenOnlySoftDeletedWithSameNameExists() {
+        when(toppingRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trân châu đen")).thenReturn(false);
+        when(toppingRepository.save(any(Topping.class))).thenReturn(sampleTopping);
+
+        ToppingResponse res = toppingService.createTopping(createRequest);
+
+        assertNotNull(res);
+        assertEquals("Trân châu đen", res.getName());
+        verify(toppingRepository, times(1)).save(any(Topping.class));
     }
 
     @Test
@@ -150,7 +162,7 @@ class ToppingServiceImplTest {
         updateRequest.setIsAvailable(false);
 
         when(toppingRepository.findById(1)).thenReturn(Optional.of(sampleTopping));
-        when(toppingRepository.existsByName("Trân châu trắng")).thenReturn(false);
+        when(toppingRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trân châu trắng")).thenReturn(false);
         when(toppingRepository.save(any(Topping.class))).thenAnswer(i -> i.getArguments()[0]);
 
         ToppingResponse res = toppingService.updateTopping(1, updateRequest);
@@ -173,7 +185,7 @@ class ToppingServiceImplTest {
         ToppingResponse res = toppingService.updateTopping(1, updateRequest);
 
         assertEquals("trân châu đen", res.getName());
-        verify(toppingRepository, never()).existsByName(anyString());
+        verify(toppingRepository, never()).existsByNameIgnoreCaseAndIsAvailableTrue(anyString());
     }
 
     @Test
@@ -182,7 +194,7 @@ class ToppingServiceImplTest {
         updateRequest.setName("Trân châu trắng");
 
         when(toppingRepository.findById(1)).thenReturn(Optional.of(sampleTopping));
-        when(toppingRepository.existsByName("Trân châu trắng")).thenReturn(true);
+        when(toppingRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trân châu trắng")).thenReturn(true);
 
         assertThrows(RuntimeException.class, () -> toppingService.updateTopping(1, updateRequest));
     }
@@ -249,7 +261,7 @@ class ToppingServiceImplTest {
         assertTrue(longUrl.length() > 255 && longUrl.length() <= 500);
         createRequest.setImageUrl(longUrl);
 
-        when(toppingRepository.existsByName("Trân châu đen")).thenReturn(false);
+        when(toppingRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trân châu đen")).thenReturn(false);
         when(toppingRepository.save(any(Topping.class))).thenAnswer(i -> i.getArgument(0));
 
         ToppingResponse res = toppingService.createTopping(createRequest);

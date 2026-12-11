@@ -20,6 +20,11 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
     boolean existsByName(String name);
 
     /**
+     * Kiểm tra xem tên món nước đang mở bán đã tồn tại (không phân biệt hoa thường) hay chưa.
+     */
+    boolean existsByNameIgnoreCaseAndIsAvailableTrue(String name);
+
+    /**
      * Lấy danh sách các món nước đang mở bán (is_available = true).
      */
     List<Product> findByIsAvailableTrue();

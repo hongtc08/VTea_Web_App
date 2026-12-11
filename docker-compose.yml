@@ -30,6 +30,8 @@ services:
     container_name: pos-frontend
     ports:
       - "3000:3000"
+    environment:
+      - INTERNAL_API_URL=http://backend:8080
     depends_on:
       # Chờ backend start xong mới chạy frontend
       backend:

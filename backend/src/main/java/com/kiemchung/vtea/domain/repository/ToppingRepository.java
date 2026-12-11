@@ -19,6 +19,11 @@ public interface ToppingRepository extends JpaRepository<Topping, Integer> {
     boolean existsByName(String name);
 
     /**
+     * Kiểm tra xem tên topping đang mở bán đã tồn tại (không phân biệt hoa thường) hay chưa.
+     */
+    boolean existsByNameIgnoreCaseAndIsAvailableTrue(String name);
+
+    /**
      * Lấy danh sách các topping đang mở bán (is_available = true).
      */
     List<Topping> findByIsAvailableTrue();

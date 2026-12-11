@@ -88,6 +88,28 @@ class MenuItemServiceImplTest {
     }
 
     @Test
+    void getAllMenuItems_ExcludesProductsFromInactiveCategories() {
+        Category inactiveCategory = new Category();
+        inactiveCategory.setCategoryId(2);
+        inactiveCategory.setName("Danh mục ngừng bán");
+        inactiveCategory.setIsAvailable(false);
+
+        Product hiddenCategoryProduct = new Product();
+        hiddenCategoryProduct.setProductId(2);
+        hiddenCategoryProduct.setName("Món thuộc danh mục ẩn");
+        hiddenCategoryProduct.setPrice(new BigDecimal("25000"));
+        hiddenCategoryProduct.setIsAvailable(true);
+        hiddenCategoryProduct.setCategory(inactiveCategory);
+
+        when(productRepository.findByIsAvailableTrue()).thenReturn(List.of(sampleProduct, hiddenCategoryProduct));
+
+        List<MenuItemResponse> result = service.getAllMenuItems();
+
+        assertEquals(1, result.size());
+        assertEquals("Trà Sữa Truyền Thống", result.get(0).getName());
+    }
+
+    @Test
     void getMenuItemById_Success() {
         when(productRepository.findById(1)).thenReturn(Optional.of(sampleProduct));
 
@@ -112,7 +134,7 @@ class MenuItemServiceImplTest {
 
     @Test
     void createMenuItem_Success_ExistingCategory() {
-        when(productRepository.existsByName("Trà Sữa Truyền Thống")).thenReturn(false);
+        when(productRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trà Sữa Truyền Thống")).thenReturn(false);
         when(categoryRepository.findByNameIgnoreCase("Trà sữa")).thenReturn(Optional.of(sampleCategory));
         when(productRepository.save(any(Product.class))).thenReturn(sampleProduct);
 
@@ -127,7 +149,7 @@ class MenuItemServiceImplTest {
     @Test
     void createMenuItem_Success_NewDefaultCategory() {
         createRequest.setCategory("  ");
-        when(productRepository.existsByName("Trà Sữa Truyền Thống")).thenReturn(false);
+        when(productRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trà Sữa Truyền Thống")).thenReturn(false);
         when(categoryRepository.findByNameIgnoreCase("Khác")).thenReturn(Optional.empty());
         when(categoryRepository.save(any(Category.class))).thenAnswer(i -> i.getArguments()[0]);
         when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArguments()[0]);
@@ -142,7 +164,7 @@ class MenuItemServiceImplTest {
     @Test
     void createMenuItem_Success_NullCategory() {
         createRequest.setCategory(null);
-        when(productRepository.existsByName("Trà Sữa Truyền Thống")).thenReturn(false);
+        when(productRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trà Sữa Truyền Thống")).thenReturn(false);
         when(categoryRepository.findByNameIgnoreCase("Khác")).thenReturn(Optional.of(sampleCategory));
         when(productRepository.save(any(Product.class))).thenReturn(sampleProduct);
 
@@ -171,11 +193,24 @@ class MenuItemServiceImplTest {
 
     @Test
     void createMenuItem_ThrowsException_WhenNameExists() {
-        when(productRepository.existsByName("Trà Sữa Truyền Thống")).thenReturn(true);
+        when(productRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trà Sữa Truyền Thống")).thenReturn(true);
 
         RuntimeException ex = assertThrows(RuntimeException.class, () -> service.createMenuItem(createRequest));
         assertEquals("Tên món nước đã tồn tại!", ex.getMessage());
         verify(productRepository, never()).save(any(Product.class));
+    }
+
+    @Test
+    void createMenuItem_Success_WhenOnlySoftDeletedWithSameNameExists() {
+        when(productRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trà Sữa Truyền Thống")).thenReturn(false);
+        when(categoryRepository.findByNameIgnoreCase("Trà sữa")).thenReturn(Optional.of(sampleCategory));
+        when(productRepository.save(any(Product.class))).thenReturn(sampleProduct);
+
+        MenuItemResponse res = service.createMenuItem(createRequest);
+
+        assertNotNull(res);
+        assertEquals("Trà Sữa Truyền Thống", res.getName());
+        verify(productRepository, times(1)).save(any(Product.class));
     }
 
     @Test
@@ -191,7 +226,7 @@ class MenuItemServiceImplTest {
         newCat.setName("Trà");
 
         when(productRepository.findById(1)).thenReturn(Optional.of(sampleProduct));
-        when(productRepository.existsByName("Trà Đào Cam Sả")).thenReturn(false);
+        when(productRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trà Đào Cam Sả")).thenReturn(false);
         when(categoryRepository.findByNameIgnoreCase("Trà")).thenReturn(Optional.of(newCat));
         when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArguments()[0]);
 
@@ -216,7 +251,7 @@ class MenuItemServiceImplTest {
         MenuItemResponse res = service.updateMenuItem(1L, updateRequest);
 
         assertEquals("trà sữa truyền thống", res.getName());
-        verify(productRepository, never()).existsByName(anyString());
+        verify(productRepository, never()).existsByNameIgnoreCaseAndIsAvailableTrue(anyString());
     }
 
     @Test
@@ -225,7 +260,7 @@ class MenuItemServiceImplTest {
         updateRequest.setName("Món Trùng");
 
         when(productRepository.findById(1)).thenReturn(Optional.of(sampleProduct));
-        when(productRepository.existsByName("Món Trùng")).thenReturn(true);
+        when(productRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Món Trùng")).thenReturn(true);
 
         assertThrows(RuntimeException.class, () -> service.updateMenuItem(1L, updateRequest));
     }
@@ -291,7 +326,7 @@ class MenuItemServiceImplTest {
         assertTrue(longUrl.length() > 255 && longUrl.length() <= 500);
         createRequest.setImageUrl(longUrl);
 
-        when(productRepository.existsByName("Trà Sữa Truyền Thống")).thenReturn(false);
+        when(productRepository.existsByNameIgnoreCaseAndIsAvailableTrue("Trà Sữa Truyền Thống")).thenReturn(false);
         when(categoryRepository.findByNameIgnoreCase("Trà sữa")).thenReturn(Optional.of(sampleCategory));
         when(productRepository.save(any(Product.class))).thenAnswer(i -> i.getArgument(0));
 

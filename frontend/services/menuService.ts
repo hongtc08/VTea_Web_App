@@ -1,4 +1,4 @@
-import { apiFetch } from '@/lib/api';
+import { apiFetch, getAuthToken } from '@/lib/api';
 import {
   MenuItemResponseDto,
   CreateMenuItemRequestDto,
@@ -149,8 +149,15 @@ export const menuService = {
     formData.append('file', file);
     formData.append('folder', folder);
 
+    const token = getAuthToken();
+    const headers: HeadersInit = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const response = await fetch('/api/upload', {
       method: 'POST',
+      headers,
       body: formData,
     });
 

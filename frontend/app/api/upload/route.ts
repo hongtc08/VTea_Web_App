@@ -47,6 +47,53 @@ function signCloudinaryParams(
 
 export async function POST(request: NextRequest) {
   try {
+    const authHeader = request.headers.get('authorization');
+    const bearerToken = authHeader?.startsWith('Bearer ')
+      ? authHeader.slice(7).trim()
+      : null;
+    const cookieToken = request.cookies.get('token')?.value;
+    const token = bearerToken || cookieToken;
+
+    if (!token) {
+      return NextResponse.json(
+        { success: false, message: 'Vui lòng đăng nhập để tải ảnh lên.' },
+        { status: 401 }
+      );
+    }
+
+    const backendUrl =
+      process.env.INTERNAL_API_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      'http://localhost:8080';
+
+    const authRes = await fetch(`${backendUrl}/api/users`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: 'no-store',
+    });
+
+    if (authRes.status === 401) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Phiên đăng nhập đã hết hạn hoặc token không hợp lệ.',
+        },
+        { status: 401 }
+      );
+    }
+
+    if (!authRes.ok) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Bạn không có quyền tải ảnh lên (yêu cầu quyền ADMIN).',
+        },
+        { status: 403 }
+      );
+    }
+
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
     const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
     const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();

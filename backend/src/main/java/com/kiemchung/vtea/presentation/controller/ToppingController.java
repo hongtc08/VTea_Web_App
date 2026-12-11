@@ -72,7 +72,10 @@ public class ToppingController {
         try {
             return ResponseEntity.ok(toppingService.updateTopping(id, request));
         } catch (RuntimeException e) {
-            return ResponseEntity.status(404).body(e.getMessage());
+            if (e.getMessage() != null && e.getMessage().contains("Không tìm thấy")) {
+                return ResponseEntity.status(404).body(e.getMessage());
+            }
+            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body("Lỗi server: " + e.getMessage());
         }

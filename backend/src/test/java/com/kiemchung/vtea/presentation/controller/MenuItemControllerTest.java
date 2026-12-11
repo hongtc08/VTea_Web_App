@@ -103,12 +103,25 @@ class MenuItemControllerTest {
     @Test
     void testUpdateMenuItem_NotFound() {
         UpdateMenuItemRequest req = new UpdateMenuItemRequest();
-        when(service.updateMenuItem(eq(99L), any(UpdateMenuItemRequest.class))).thenThrow(new RuntimeException("Not found"));
+        when(service.updateMenuItem(eq(99L), any(UpdateMenuItemRequest.class)))
+                .thenThrow(new RuntimeException("Không tìm thấy món nước với ID: 99"));
 
         ResponseEntity<?> response = controller.updateMenuItem(99L, req);
 
         assertEquals(404, response.getStatusCode().value());
-        assertEquals("Not found", response.getBody());
+        assertEquals("Không tìm thấy món nước với ID: 99", response.getBody());
+    }
+
+    @Test
+    void testUpdateMenuItem_BadRequest() {
+        UpdateMenuItemRequest req = new UpdateMenuItemRequest();
+        when(service.updateMenuItem(eq(1L), any(UpdateMenuItemRequest.class)))
+                .thenThrow(new RuntimeException("Tên món nước đã tồn tại!"));
+
+        ResponseEntity<?> response = controller.updateMenuItem(1L, req);
+
+        assertEquals(400, response.getStatusCode().value());
+        assertEquals("Tên món nước đã tồn tại!", response.getBody());
     }
 
     @Test
