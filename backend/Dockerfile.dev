@@ -6,4 +6,6 @@ RUN chmod +x mvnw
 RUN ./mvnw dependency:go-offline
 COPY src ./src
 EXPOSE 8080
+ENV TZ=Asia/Ho_Chi_Minh
+ENV JAVA_TOOL_OPTIONS="-Duser.timezone=Asia/Ho_Chi_Minh"
 CMD ["./mvnw", "spring-boot:run"]

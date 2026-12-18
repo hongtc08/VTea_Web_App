@@ -14,7 +14,13 @@ spring:
       # none: không để Hibernate tự động sửa schema DB
       # DB đã có sẵn bảng, để Hibernate tự sửa sẽ gây lỗi với foreign key
       ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Ho_Chi_Minh
     show-sql: true
+  jackson:
+    time-zone: Asia/Ho_Chi_Minh
 server:
   port: ${PORT:8080}
 app:

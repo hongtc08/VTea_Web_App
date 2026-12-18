@@ -9,6 +9,8 @@ services:
       - "8080:8080"
     env_file:
       - .env
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
     volumes:
       - ./backend:/app
       # target riêng cho container, không dùng chung với target trên Windows (tránh class cũ / khóa file)
