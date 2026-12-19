@@ -83,8 +83,11 @@ public class ToppingServiceImpl implements ToppingService {
         Topping topping = toppingRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy topping với ID: " + id));
 
-        if (request.getName() != null && !request.getName().trim().isEmpty()) {
+        if (request.getName() != null) {
             String newName = request.getName().trim();
+            if (newName.isEmpty()) {
+                throw new RuntimeException("Tên topping không được để trống!");
+            }
             if (!newName.equalsIgnoreCase(topping.getName()) && toppingRepository.existsByNameIgnoreCaseAndIsAvailableTrue(newName)) {
                 throw new RuntimeException("Tên topping đã tồn tại!");
             }

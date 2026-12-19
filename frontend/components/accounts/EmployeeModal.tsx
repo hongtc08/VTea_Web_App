@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { Employee } from '@/types/employee';
 import { formatDateForInput } from '@/lib/date';
 
@@ -29,20 +30,40 @@ export default function EmployeeModal({ isOpen, onClose, onSave, employeeToEdit 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedFullName = formData.fullName.trim();
+    const trimmedUsername = formData.username.trim();
+    const trimmedPhone = formData.phone.trim();
+
+    if (!trimmedFullName) {
+      toast.warning('Họ tên nhân viên không được để trống hoặc chỉ chứa khoảng trắng!');
+      return;
+    }
+    if (!isEditing && !trimmedUsername) {
+      toast.warning('Tên đăng nhập không được để trống!');
+      return;
+    }
+    if (!/^[0-9]{10}$/.test(trimmedPhone)) {
+      toast.warning('Số điện thoại phải bao gồm đúng 10 chữ số!');
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       if (isEditing && employeeToEdit) {
         await onSave({
           ...employeeToEdit, // Keep id and status
-          fullName: formData.fullName,
-          username: formData.username,
+          fullName: trimmedFullName,
+          username: trimmedUsername,
           role: formData.role,
-          phone: formData.phone,
+          phone: trimmedPhone,
           startDate: formData.startDate,
         });
       } else {
         await onSave({
           ...formData,
+          fullName: trimmedFullName,
+          username: trimmedUsername,
+          phone: trimmedPhone,
           status: 'Đang làm việc',
         });
       }

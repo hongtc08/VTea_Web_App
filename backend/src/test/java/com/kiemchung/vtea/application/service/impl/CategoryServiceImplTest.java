@@ -180,8 +180,9 @@ class CategoryServiceImplTest {
         assertTrue(res1.getIsAvailable());
 
         CategoryRequest blankNameRequest = new CategoryRequest("   ", null);
-        CategoryResponse res2 = categoryService.updateCategory(1, blankNameRequest);
-        assertEquals("Trà sữa", res2.getName());
+        RuntimeException ex = assertThrows(RuntimeException.class,
+                () -> categoryService.updateCategory(1, blankNameRequest));
+        assertEquals("Tên danh mục không được để trống!", ex.getMessage());
     }
 
     @Test

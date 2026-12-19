@@ -90,8 +90,11 @@ public class MenuItemServiceImpl implements MenuItemService {
         Product product = productRepository.findById(id.intValue())
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy món nước với ID: " + id));
 
-        if (request.getName() != null && !request.getName().trim().isEmpty()) {
+        if (request.getName() != null) {
             String newName = request.getName().trim();
+            if (newName.isEmpty()) {
+                throw new RuntimeException("Tên món nước không được để trống!");
+            }
             if (!newName.equalsIgnoreCase(product.getName()) && productRepository.existsByNameIgnoreCaseAndIsAvailableTrue(newName)) {
                 throw new RuntimeException("Tên món nước đã tồn tại!");
             }

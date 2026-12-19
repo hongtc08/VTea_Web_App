@@ -30,18 +30,36 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse createUser(CreateUserRequest request) {
+        if (request == null) {
+            throw new RuntimeException("Dữ liệu tài khoản không được để trống!");
+        }
+        if (request.getUsername() == null || request.getUsername().trim().isEmpty()) {
+            throw new RuntimeException("Tên đăng nhập không được để trống!");
+        }
+        if (request.getPassword() == null || request.getPassword().trim().isEmpty()) {
+            throw new RuntimeException("Mật khẩu không được để trống!");
+        }
+        if (request.getFullName() == null || request.getFullName().trim().isEmpty()) {
+            throw new RuntimeException("Họ tên không được để trống!");
+        }
+        String cleanPhone = validatePhone(request.getPhone());
+        if (request.getRole() == null) {
+            throw new RuntimeException("Vai trò không được để trống!");
+        }
+
+        String cleanUsername = request.getUsername().trim();
         // Kiểm tra xem username đã tồn tại chưa
-        if (userRepository.existsByUsername(request.getUsername())) {
+        if (userRepository.existsByUsername(cleanUsername)) {
             throw new RuntimeException("Tên đăng nhập đã tồn tại!");
         }
 
         // Tạo Entity mới
         User user = new User();
-        user.setUsername(request.getUsername());
+        user.setUsername(cleanUsername);
         // Băm mật khẩu trước khi lưu xuống database
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setFullName(request.getFullName());
-        user.setPhone(request.getPhone());
+        user.setFullName(request.getFullName().trim());
+        user.setPhone(cleanPhone);
         user.setRole(request.getRole()); // STAFF hoặc ADMIN
         user.setStatus(Status.ACTIVE);
         user.setCreatedAt(LocalDateTime.now());
@@ -73,12 +91,30 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản với ID: " + id));
 
-        if (request.getFullName() != null) user.setFullName(request.getFullName());
-        if (request.getPhone() != null) user.setPhone(request.getPhone());
-        if (request.getRole() != null) user.setRole(request.getRole());
-        if (request.getStatus() != null) user.setStatus(request.getStatus());
+        if (request != null) {
+            if (request.getFullName() != null) {
+                String cleanFullName = request.getFullName().trim();
+                if (cleanFullName.isEmpty()) {
+                    throw new RuntimeException("Họ tên không được để trống!");
+                }
+                user.setFullName(cleanFullName);
+            }
+            if (request.getPhone() != null) {
+                user.setPhone(validatePhone(request.getPhone()));
+            }
+            if (request.getRole() != null) user.setRole(request.getRole());
+            if (request.getStatus() != null) user.setStatus(request.getStatus());
+        }
 
         return mapToResponse(userRepository.save(user));
+    }
+
+    /** Kiểm tra định dạng số điện thoại gồm đúng 10 chữ số. */
+    private String validatePhone(String phone) {
+        if (phone == null || !phone.trim().matches("^[0-9]{10}$")) {
+            throw new RuntimeException("Số điện thoại phải bao gồm đúng 10 chữ số!");
+        }
+        return phone.trim();
     }
 
     @Override

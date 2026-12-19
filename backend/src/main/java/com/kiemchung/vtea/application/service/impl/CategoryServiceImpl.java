@@ -72,8 +72,11 @@ public class CategoryServiceImpl implements CategoryService {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy danh mục với ID: " + id));
 
-        if (request.getName() != null && !request.getName().trim().isEmpty()) {
+        if (request.getName() != null) {
             String trimmedName = request.getName().trim();
+            if (trimmedName.isEmpty()) {
+                throw new RuntimeException("Tên danh mục không được để trống!");
+            }
             if (!trimmedName.equalsIgnoreCase(category.getName())) {
                 if (categoryRepository.existsByNameIgnoreCase(trimmedName)) {
                     throw new RuntimeException("Tên danh mục đã tồn tại!");
